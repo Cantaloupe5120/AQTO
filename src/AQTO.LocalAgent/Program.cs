@@ -78,4 +78,4 @@ static IResult? Authorize(HttpContext context)
         : Results.Unauthorized();
 }
 
-public partial class Program;
+public partial class Program { }
