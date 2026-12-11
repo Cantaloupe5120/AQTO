@@ -1,0 +1,32 @@
+name: .NET build
+
+on:
+  push:
+    branches: [develop, "feature/**"]
+    paths:
+      - "src/**"
+      - ".github/workflows/dotnet-build.yml"
+  pull_request:
+    branches: [develop, main]
+    paths:
+      - "src/**"
+      - ".github/workflows/dotnet-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-local-agent:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Restore
+        run: dotnet restore src/AQTO.LocalAgent/AQTO.LocalAgent.csproj
+      - name: Build
+        run: dotnet build src/AQTO.LocalAgent/AQTO.LocalAgent.csproj --configuration Release --no-restore
