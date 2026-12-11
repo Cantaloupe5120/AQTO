@@ -1,0 +1,37 @@
+name: Validate repository
+
+on:
+  push:
+    branches: [develop, "feature/**"]
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repository-hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Check required project documents
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s README.md
+          test -s docs/ARCHITECTURE.md
+          test -s docs/ROADMAP.md
+          test -s docs/SECURITY.md
+          test -s docs/PHASE-0-CHECKLIST.md
+          test -s docs/API-CONTRACT.md
+      - name: Check for accidental secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          if grep -RInE '(sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})' \
+            --exclude-dir=.git --exclude='*.md' .; then
+            echo "Potential credential pattern found."
+            exit 1
+          fi
