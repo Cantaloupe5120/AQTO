@@ -1,0 +1,43 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+secrets/
+*.pfx
+*.p12
+*.key
+
+# User/project data
+*.dwg
+*.dxf
+*.bak
+*.sv$
+*.dwl
+*.dwl2
+*.pdf
+*.xls
+*.xlsx
+*.mdb
+*.accdb
+local-data/
+projects/
+logs/
+
+# Build output
+bin/
+obj/
+dist/
+build/
+publish/
+artifacts/
+TestResults/
+coverage/
+
+# IDE and OS
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+.DS_Store
+Thumbs.db
