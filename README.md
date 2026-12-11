@@ -46,7 +46,7 @@ All modes must retain an audit trail and a clear stop mechanism.
 
 ## Safety and change-control rules
 
-- The `main` branch is the protected release baseline. No autonomous changes or merges to `main`.
+- The `main` branch is designated as the release baseline. Direct development changes and autonomous merges are prohibited by project policy. GitHub branch protection settings have not yet been enabled and must be configured separately.
 - Development takes place on `develop` and isolated `feature/*` branches or worktrees.
 - A user must approve changes before they are merged into `main`.
 - No destructive CAD operation without explicit user approval and an undo/rollback path.
