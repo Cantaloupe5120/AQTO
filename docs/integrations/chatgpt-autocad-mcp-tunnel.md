@@ -9,6 +9,21 @@ This guide reuses the workstation's existing AutoCAD MCP server (the same server
 - The MCPB bundle is a Claude Desktop package. The tunnel client needs the underlying MCP server's actual stdio command (or a Streamable HTTP endpoint), not the `.mcpb` filename itself.
 - Do not copy credentials, private drawing files, or Claude secrets into GitHub.
 
+## Confirmed AutoCAD MCP launch command
+
+The user supplied this exact command and argument list from the working Claude Desktop configuration:
+
+- Executable: `F:\KTXD\00. SETUP\Claude - AI\AUTOCAD\autocad-mcp\.venv\Scripts\python.exe`
+- Arguments: `-m autocad_mcp`
+
+The equivalent command line, with the executable path quoted because it contains spaces, is:
+
+```powershell
+"F:\KTXD\00. SETUP\Claude - AI\AUTOCAD\autocad-mcp\.venv\Scripts\python.exe" -m autocad_mcp
+```
+
+The setup script below uses this confirmed command by default. It does not ask the user to retype it. The tunnel process launches a separate MCP server process; it does not attach to Claude Desktop's already-running child process.
+
 ## Architecture
 
 ```text
@@ -25,12 +40,12 @@ ChatGPT custom MCP connector (Connection: Tunnel)
           AutoCAD 2024
 ```
 
-The tunnel client makes outbound HTTPS connections. The local MCP server remains private. Keep Claude Desktop's existing configuration unchanged; the tunnel starts a second MCP server process using the same command and arguments.
+The tunnel client makes outbound HTTPS connections. The local MCP server remains private. Keep Claude Desktop's existing configuration unchanged.
 
 ## Prerequisites
 
 1. AutoCAD 2024 and AutoCAD MCP Bridge 1.6.0 are working locally.
-2. You have the exact MCP server command and arguments used by Claude Desktop. Find the AutoCAD server entry in Claude Desktop's `claude_desktop_config.json`. Copy only its `command` and non-secret `args`; do not paste any API keys or passwords into chat or GitHub.
+2. The confirmed command above is still the command used by Claude Desktop. If the virtual environment has moved, update the local script copy to the new path; do not commit workstation-specific secrets.
 3. You have access to OpenAI Platform Tunnels and permission to create/use a tunnel, plus permission in the target ChatGPT workspace to add a custom MCP server.
 4. Install the latest supported `tunnel-client` from the OpenAI Tunnels settings page or the official [openai/tunnel-client releases](https://github.com/openai/tunnel-client/releases).
 
@@ -51,14 +66,14 @@ Open PowerShell in the AQTO repository and run:
 .\scripts\Start-AQTOChatGPTTunnel.ps1
 ```
 
-The script asks for:
-- the tunnel ID;
-- the MCP server command line copied from the Claude Desktop configuration (command plus arguments, without secrets);
-- the runtime API key using a secure prompt.
+The script:
+- uses the confirmed Python executable and `-m autocad_mcp` argument above;
+- asks for the OpenAI tunnel ID;
+- asks for the runtime API key using a secure prompt.
 
 It creates a local `aqto-autocad` tunnel-client profile, runs `tunnel-client doctor`, then starts the tunnel client in the foreground. Keep that PowerShell window running. The script does not modify Claude's configuration or AutoCAD drawings.
 
-If the MCP server requires environment variables, configure those locally in the process environment before running the script. Never put their values in the script, profile committed to Git, or chat.
+If the MCP server requires environment variables not present in the supplied configuration, configure those locally in the process environment before running the script. Never put their values in the script, profile committed to Git, or chat.
 
 ## Add the tunnel in ChatGPT
 
@@ -90,10 +105,10 @@ Never run the square test against the user's production drawing without explicit
 
 - **Tunnel not listed in ChatGPT:** confirm the tunnel is associated with the target ChatGPT workspace, and that the connector operator has Tunnels Read + Use.
 - **No tools discovered:** confirm the tunnel client is still running and healthy; rerun `tunnel-client doctor --profile aqto-autocad --explain`.
-- **MCP process exits:** verify the exact command/arguments copied from Claude Desktop and any required local environment variables.
-- **Bridge is connected in Claude but not in the tunnel process:** Claude's running MCP child process is not automatically shared. The tunnel client must launch its own MCP server process. Confirm the MCP server supports two concurrent clients/processes before running both simultaneously; if not, coordinate a single shared server process instead.
+- **MCP process exits:** verify the Python executable exists at the confirmed path, the `autocad_mcp` module imports in that virtual environment, and any required local environment variables are set.
+- **Bridge is connected in Claude but not in the tunnel process:** Claude's running MCP child process is not automatically shared. The tunnel client launches its own MCP server process. Confirm the MCP server and Bridge support two concurrent instances/connections before running both simultaneously; if not, coordinate a single shared server process instead.
 - **Authentication errors:** create/use a runtime key, not an admin key. Never paste the key into logs or issue reports.
 
 ## Scope and limitations
 
-This integration makes the existing MCP tool surface available to ChatGPT; it does not by itself implement AQTO's planned Local Agent, CAD quantity-takeoff logic, F1 integration, or multi-agent governance. Those remain separate engineering milestones.
+This integration makes the existing MCP tool surface available to ChatGPT; it does not by itself implement AQTO's planned Local Agent, CAD quantity-takeoff logic, F1 integration, or multi-agent governance. Those remain separate engineering milestones. The command has been captured from the user's configuration, but end-to-end operation still requires local tunnel setup and a live CAD verification.
