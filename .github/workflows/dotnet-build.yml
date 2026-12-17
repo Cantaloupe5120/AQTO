@@ -1,15 +1,10 @@
-name: .NET build
+name: .NET Local Agent Build
 
 on:
   push:
-    branches: [develop, "feature/**"]
+    branches: ["feature/dotnet-build-smoke"]
     paths:
-      - "src/**"
-      - ".github/workflows/dotnet-build.yml"
-  pull_request:
-    branches: [develop, main]
-    paths:
-      - "src/**"
+      - "src/AQTO.LocalAgent/**"
       - ".github/workflows/dotnet-build.yml"
   workflow_dispatch:
 
@@ -17,15 +12,15 @@ permissions:
   contents: read
 
 jobs:
-  build-local-agent:
-    runs-on: ubuntu-latest
+  build:
+    runs-on: windows-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Setup .NET
+      - name: Setup .NET 8
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: "8.0.x"
       - name: Restore
         run: dotnet restore src/AQTO.LocalAgent/AQTO.LocalAgent.csproj
       - name: Build
