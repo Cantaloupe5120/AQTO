@@ -33,13 +33,15 @@ This scaffold does **not** detect AutoCAD, read drawings, execute CAD commands, 
 
 ## Local construction-reference index (first implementation)
 
-Set the source folder on the Windows workstation before starting the agent:
+From the repository root, run the Windows launcher (or pass a different folder):
 
 ```powershell
-$env:AQTO_KNOWLEDGE_ROOT = 'F:\\KTXD\\0. TAI LIEU THAM KHAO\\Thông tư định mức - AI'
-$env:AQTO_LOCAL_AGENT_TOKEN = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
-dotnet run --project .\\src\\AQTO.LocalAgent\\AQTO.LocalAgent.csproj
+.\\scripts\\start-knowledge-agent.ps1
+# Optional:
+.\\scripts\\start-knowledge-agent.ps1 -KnowledgeRoot 'F:\\Your\\Reference\\Folder'
 ```
+
+The launcher validates the folder, creates a per-session token if one is not already set, and starts the Local Agent. The token is printed to the terminal and should not be shared or committed.
 
 Authenticated endpoints:
 
