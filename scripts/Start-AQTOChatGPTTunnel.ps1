@@ -13,9 +13,17 @@ function Read-RequiredValue([string]$Prompt) {
     }
 }
 
-$TunnelClient = Get-Command "tunnel-client" -ErrorAction SilentlyContinue
-if (-not $TunnelClient) {
-    throw "tunnel-client was not found. Install the latest official OpenAI tunnel-client and reopen PowerShell."
+$TunnelClientPath = Join-Path $PSScriptRoot "tunnel-client.exe"
+
+if (-not (Test-Path -LiteralPath $TunnelClientPath -PathType Leaf)) {
+    $TunnelClientCommand = Get-Command "tunnel-client" -ErrorAction SilentlyContinue
+    if ($TunnelClientCommand) {
+        $TunnelClientPath = $TunnelClientCommand.Source
+    }
+}
+
+if (-not $TunnelClientPath -or -not (Test-Path -LiteralPath $TunnelClientPath -PathType Leaf)) {
+    throw "tunnel-client.exe was not found beside this script or in PATH. Place the official tunnel-client.exe in the scripts folder or add it to PATH."
 }
 
 Write-Host "AQTO / ChatGPT AutoCAD MCP tunnel setup" -ForegroundColor Cyan
@@ -34,14 +42,14 @@ try {
     if ([string]::IsNullOrWhiteSpace($RuntimeKey)) { throw "Runtime API key is required." }
     $env:CONTROL_PLANE_API_KEY = $RuntimeKey
 
-    & $TunnelClient.Source init --sample sample_mcp_stdio_local --profile $Profile --tunnel-id $TunnelId --mcp-command $McpCommand
+    & $TunnelClientPath init --sample sample_mcp_stdio_local --profile $Profile --tunnel-id $TunnelId --mcp-command $McpCommand
     if ($LASTEXITCODE -ne 0) { throw "tunnel-client init failed with exit code $LASTEXITCODE." }
 
-    & $TunnelClient.Source doctor --profile $Profile --explain
+    & $TunnelClientPath doctor --profile $Profile --explain
     if ($LASTEXITCODE -ne 0) { throw "tunnel-client doctor failed with exit code $LASTEXITCODE. Resolve the reported issue before continuing." }
 
     Write-Host "Starting tunnel client. Keep this window open while using ChatGPT." -ForegroundColor Green
-    & $TunnelClient.Source run --profile $Profile
+    & $TunnelClientPath run --profile $Profile
     if ($LASTEXITCODE -ne 0) { throw "tunnel-client exited with code $LASTEXITCODE." }
 }
 finally {
