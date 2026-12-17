@@ -25,12 +25,13 @@ public sealed class KnowledgeIndex
     public object GetStatus()
     {
         var root = GetConfiguredRoot();
+        DateTimeOffset? lastScan = _documents.Count == 0 ? null : _documents.Max(x => x.ScannedAtUtc);
         return new
         {
             configured = root is not null,
             sourceName = root is null ? null : Path.GetFileName(root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)),
             indexedFileCount = _documents.Count,
-            lastScanUtc = _documents.Count == 0 ? null : _documents.Max(x => x.ScannedAtUtc),
+            lastScanUtc = lastScan,
             supportedExtensions = SupportedExtensions.OrderBy(x => x).ToArray(),
             mode = "read-only-metadata-scan",
             extractionStatus = "metadata-only; text and table extraction is not implemented yet"
