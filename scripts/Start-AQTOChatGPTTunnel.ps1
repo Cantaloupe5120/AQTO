@@ -22,7 +22,10 @@ Write-Host "AQTO / ChatGPT AutoCAD MCP tunnel setup" -ForegroundColor Cyan
 Write-Host "This creates a local profile only. It does not change Claude Desktop or AutoCAD."
 
 $TunnelId = Read-RequiredValue "OpenAI tunnel_id"
-$McpCommand = Read-RequiredValue "Exact MCP server command line from Claude Desktop config (no secrets)"
+
+# Confirmed from the user's working Claude Desktop configuration.
+# Keep the executable path quoted because it contains spaces.
+$McpCommand = '"F:\KTXD\00. SETUP\Claude - AI\AUTOCAD\autocad-mcp\.venv\Scripts\python.exe" -m autocad_mcp'
 
 $SecureKey = Read-Host "OpenAI runtime API key (hidden input)" -AsSecureString
 $Bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($SecureKey)
